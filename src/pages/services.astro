@@ -12,7 +12,7 @@ const imageMap: Record<string, string> = {};
 for (const [path, mod] of Object.entries(found)) {
     imageMap[path.split("/").pop() as string] = mod.default.src;
 }
----
+
 // Map of existing service videos: filename -> built URL
 const foundVideos = import.meta.glob("../assets/services-*.mp4", {
     eager: true,
@@ -108,7 +108,7 @@ for (const [path, url] of Object.entries(foundVideos)) {
 
     root.replaceChildren();
 
-    ---
+    
     const videos: Record<string, string> = JSON.parse(
     document.getElementById("service-videos")?.textContent ?? "{}",
     );
@@ -127,6 +127,8 @@ for (const [path, url] of Object.entries(foundVideos)) {
             v.preload = "metadata";
             v.playsInline = true;
             v.setAttribute("aria-label", title);
+            if (images[service.image]) v.poster = images[service.image];
+
             fig.append(v);
         } else {
             const ph = el("div", "service-detail-placeholder");
@@ -135,10 +137,9 @@ for (const [path, url] of Object.entries(foundVideos)) {
             ph.append(el("span", undefined, "Video pending"), el("span", undefined, file));
             fig.append(ph);
         }
-        if (images[service.image]) v.poster = images[service.image];
         return fig;
     }
-    ---
+    
 
     if (!service) {
         document.title = "Service not found | GT Geosolutions";
@@ -168,8 +169,8 @@ for (const [path, url] of Object.entries(foundVideos)) {
         const body = el("div", "service-detail-body");
         body.append(
             service.video
-                ? video(service.video, service.title, "service-detail-main-image")
-                : figure(service.image, service.title, "service-detail-main-image"),
+    ? video(service.video, service.title, service.image, "service-detail-main-image")
+    : figure(service.image, service.title, "service-detail-main-image"),
         );
 
         const intro = el("section", "service-detail-section");
