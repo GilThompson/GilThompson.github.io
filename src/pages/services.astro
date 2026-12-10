@@ -116,11 +116,11 @@ for (const [path, url] of Object.entries(foundVideos)) {
     function video(file: string, title: string, extraClass = ""): HTMLElement {
         const fig = el("figure", `service-detail-figure ${extraClass}`.trim());
         const src = videos[file];
-        if (images[service.image]) v.poster = images[service.image];
+        
         if (src) {
             const v = el("video");
             v.src = src;
-            v.controls = false;
+            v.controls = true;
             v.autoplay = true; 
             v.muted = true; 
             v.loop = true;
@@ -135,6 +135,7 @@ for (const [path, url] of Object.entries(foundVideos)) {
             ph.append(el("span", undefined, "Video pending"), el("span", undefined, file));
             fig.append(ph);
         }
+        if (images[service.image]) v.poster = images[service.image];
         return fig;
     }
     ---
