@@ -13,7 +13,17 @@ for (const [path, mod] of Object.entries(found)) {
     imageMap[path.split("/").pop() as string] = mod.default.src;
 }
 ---
-
+// Map of existing service videos: filename -> built URL
+const foundVideos = import.meta.glob("../assets/services-*.mp4", {
+    eager: true,
+    query: "?url",
+    import: "default",
+});
+const videoMap: Record<string, string> = {};
+for (const [path, url] of Object.entries(foundVideos)) {
+    videoMap[path.split("/").pop() as string] = url as string;
+}
+---
 <Layout title="Geospatial Services | GT Geosolutions">
     <div class="service-detail" id="service-detail" data-base={base}>
         <p class="service-detail-loading">Loading service…</p>
@@ -25,6 +35,7 @@ for (const [path, mod] of Object.entries(found)) {
         </noscript>
     </div>
     <script is:inline type="application/json" id="service-images" set:html={JSON.stringify(imageMap)} />
+    <script is:inline type="application/json" id="service-videos" set:html={JSON.stringify(videoMap)} />
 </Layout>
 
 <script>
@@ -97,6 +108,37 @@ for (const [path, mod] of Object.entries(found)) {
 
     root.replaceChildren();
 
+    ---
+    const videos: Record<string, string> = JSON.parse(
+    document.getElementById("service-videos")?.textContent ?? "{}",
+    );
+
+    function video(file: string, title: string, extraClass = ""): HTMLElement {
+        const fig = el("figure", `service-detail-figure ${extraClass}`.trim());
+        const src = videos[file];
+        if (images[service.image]) v.poster = images[service.image];
+        if (src) {
+            const v = el("video");
+            v.src = src;
+            v.controls = false;
+            v.autoplay = true; 
+            v.muted = true; 
+            v.loop = true;
+            v.preload = "metadata";
+            v.playsInline = true;
+            v.setAttribute("aria-label", title);
+            fig.append(v);
+        } else {
+            const ph = el("div", "service-detail-placeholder");
+            ph.setAttribute("role", "img");
+            ph.setAttribute("aria-label", "Video pending");
+            ph.append(el("span", undefined, "Video pending"), el("span", undefined, file));
+            fig.append(ph);
+        }
+        return fig;
+    }
+    ---
+
     if (!service) {
         document.title = "Service not found | GT Geosolutions";
         const msg = el("div", "service-detail-notfound");
@@ -123,7 +165,11 @@ for (const [path, mod] of Object.entries(found)) {
         );
 
         const body = el("div", "service-detail-body");
-        body.append(figure(service.image, service.title, "service-detail-main-image"));
+        body.append(
+            service.video
+                ? video(service.video, service.title, "service-detail-main-image")
+                : figure(service.image, service.title, "service-detail-main-image"),
+        );
 
         const intro = el("section", "service-detail-section");
         intro.append(

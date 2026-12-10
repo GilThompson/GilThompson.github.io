@@ -12,6 +12,8 @@ export interface Service {
     /** File in src/assets/, following services-N.png (N = position in this list) */
     image: string;
     /** Optional extra images in src/assets/, e.g. "services-1-b.png" */
+    /** Optional video in src/assets/, e.g. "services-13.mp4". Replaces the main image on the detail page. */
+    video?: string;
     gallery?: string[];
 }
 
@@ -484,6 +486,7 @@ export const services: Service[] = [
             "GIS integration",
         ],
         image: "services-13.png",
+        video: "services-13.mp4",
     },
     {
         id: "environmental-monitoring",
